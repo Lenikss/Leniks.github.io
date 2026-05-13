@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ёжик Маяковского | Литература для средней школы</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Nunito', 'Segoe UI', 'Quicksand', sans-serif;
+            background-color: #fef9ef;
+            color: #2e3b2c;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .main-header {
+            background-color: #e0e8d6;
+            color: #2c4b2c;
+            padding: 2rem 0;
+            text-align: center;
+            border-bottom: 3px solid #b97f44;
+        }
+        .main-header h1 { font-size: 2.8rem; font-weight: 600; letter-spacing: -0.5px; }
+        .main-header p { font-size: 1.2rem; opacity: 0.75; }
+        .nav-links {
+            background-color: #f4efdf;
+            padding: 0.8rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid #d4c4a8;
+        }
+        .nav-links .container { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+        .nav-links a {
+            color: #3a5a3a;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #b97f44; }
+        .section { padding: 3rem 0; border-bottom: 1px solid #e3d9cb; }
+        .section h2 {
+            font-size: 2rem;
+            color: #3a5a3a;
+            margin-bottom: 1rem;
+            display: inline-block;
+            border-bottom: 3px solid #b97f44;
+            padding-bottom: 0.3rem;
+        }
+        .search-box { margin: 1.5rem 0; text-align: center; }
+        .search-box input {
+            width: 100%; max-width: 400px; padding: 0.7rem 1.2rem;
+            border-radius: 50px; border: 2px solid #d4c4a8; background: white;
+            font-size: 1rem; outline: none;
+        }
+        .search-box input:focus { border-color: #b97f44; }
+        .books-horizontal {
+            display: flex; overflow-x: auto; gap: 1.5rem;
+            padding-bottom: 1rem; margin: 1rem 0;
+            scrollbar-width: thin;
+        }
+        .book-card {
+            flex: 0 0 auto; width: 260px; background: white;
+            border-radius: 24px; box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+            overflow: hidden; cursor: pointer; transition: 0.2s;
+            border: 1px solid #ede3d6;
+        }
+        .book-card:hover { transform: translateY(-5px); box-shadow: 0 12px 20px rgba(0,0,0,0.1); border-color: #b97f44; }
+        .book-cover-img { width: 100%; height: 260px; object-fit: cover; background: #f9f3e8; }
+        .book-info { padding: 1rem; }
+        .book-title { font-weight: 700; font-size: 1.1rem; color: #2c4b2c; }
+        .book-author { color: #b97f44; font-size: 0.9rem; margin: 0.3rem 0; font-weight: 500; }
+        .book-link {
+            display: inline-block; margin-top: 0.5rem;
+            background-color: #f0ebe0; padding: 0.3rem 0.8rem;
+            border-radius: 30px; font-size: 0.8rem; cursor: pointer;
+            color: #2c4b2c; border: none; font-weight: 600;
+        }
+        .book-link:hover { background-color: #b97f44; color: white; }
+        .modal {
+            display: none; position: fixed; z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5); overflow: auto;
+        }
+        .modal-content {
+            background-color: #fffdf8; margin: 5% auto; padding: 2rem;
+            border-radius: 32px; max-width: 800px; width: 90%;
+            position: relative; max-height: 80vh; overflow-y: auto;
+            border: 1px solid #ede3d6;
+        }
+        .close-modal { position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem; cursor: pointer; color: #b97f44; }
+        .modal h3 { color: #2c4b2c; margin-bottom: 0.5rem; }
+        .modal h4 { color: #b97f44; margin: 1rem 0 0.5rem; border-left: 4px solid #b97f44; padding-left: 0.75rem; }
+        .read-link {
+            background-color: #e0e8d6; color: #2c4b2c; padding: 0.4rem 1rem;
+            border-radius: 40px; text-decoration: none; display: inline-block;
+            font-weight: 600; border: 1px solid #cbbf9a;
+        }
+        .accordion {
+            background-color: #f4efdf; cursor: pointer; padding: 1rem;
+            margin-top: 1rem; border-radius: 20px; font-weight: bold;
+            color: #2c4b2c; border: 1px solid #e3d9cb; transition: 0.2s;
+        }
+        .accordion:hover { background-color: #e9dfcf; }
+        .panel { display: none; padding: 1rem; background: white; border-radius: 20px; margin-top: 0.5rem; border: 1px solid #f0ebe0; }
+        .test-selector { margin: 2rem 0; text-align: center; }
+        .test-selector button {
+            background-color: #f0ebe0; border: 1px solid #cbbf9a;
+            color: #2c4b2c; padding: 0.5rem 1rem; margin: 0.3rem;
+            border-radius: 40px; cursor: pointer; font-weight: bold;
+        }
+        .test-selector button.active { background-color: #b97f44; color: white; border-color: #b97f44; }
+        .test-card {
+            background: white; border-radius: 24px; padding: 1.5rem;
+            margin: 1.5rem 0; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border: 1px solid #ede3d6;
+        }
+        .test-question { font-weight: bold; margin-bottom: 1rem; }
+        .test-options label { display: block; margin: 0.5rem 0; cursor: pointer; }
+        .test-submit {
+            background-color: #e0e8d6; color: #2c4b2c; border: 1px solid #cbbf9a;
+            padding: 0.6rem 1.5rem; border-radius: 40px; cursor: pointer;
+            margin-top: 1rem; font-weight: 600;
+        }
+        .test-submit:hover { background-color: #b97f44; color: white; }
+        .team-section, .about-section {
+            background: white; padding: 2rem; border-radius: 28px;
+            margin-top: 1.5rem; text-align: center; border: 1px solid #ede3d6;
+        }
+        .team-members { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; margin: 1rem 0; }
+        .team-member-card { text-align: center; width: 180px; }
+        .team-member-card img {
+            width: 100%; border-radius: 20px; border: 1px solid #d4c4a8;
+            background: #faf5ea; min-height: 150px; object-fit: contain;
+        }
+        .team-member-card p {
+            margin-top: 0.5rem; font-weight: bold; color: #2c4b2c;
+            cursor: pointer; transition: color 0.2s;
+        }
+        .team-member-card p:hover { color: #b97f44; text-decoration: underline; }
+        .practice-info { margin-top: 1rem; font-style: italic; color: #7e6b4f; }
+        .footer { background-color: #e0e8d6; color: #5e6b55; text-align: center; padding: 1.5rem; margin-top: auto; }
+        @media (max-width: 680px) { .book-card { width: 220px; } .book-cover-img { height: 220px; } }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1>Ёжик Маяковского</h1>
+            <p>Литература для средней школы — читаем, анализируем, проверяем знания</p>
+        </div>
+    </header>
+    <nav class="nav-links">
+        <div class="container">
+            <a onclick="showSection('books')">Книги</a>
+            <a onclick="showSection('theory')">Термины</a>
+            <a onclick="showSection('analysis')">Анализ</a>
+            <a onclick="showSection('tests')">Тесты</a>
+            <a onclick="showSection('films')">Экранизации</a>
+            <a onclick="showSection('team')">Команда</a>
+            <a onclick="showSection('about')">О нас</a>
+        </div>
+    </nav>
+    <main>
+        <section id="books-section" class="section">
+            <div class="container">
+                <h2>Все произведения</h2>
+                <div class="search-box"><input type="text" id="searchInput" placeholder="Поиск по названию или автору..."></div>
+                <div class="books-horizontal" id="booksContainer"></div>
+            </div>
+        </section>
+        <section id="theory-section" class="section" style="display:none;">
+            <div class="container">
+                <h2>Основные литературные термины</h2>
+                <div class="accordion" onclick="togglePanel(this)">Литературные роды и жанры</div>
+                <div class="panel"><p><strong>Эпос</strong> – род литературы, предполагающий сюжетное повествование о событиях. Жанры: притча, повесть, рассказ, новелла, очерк, роман, роман-эпопея, сказка, былина.<br><strong>Лирика</strong> – литературный род, в котором важную роль играют переживания, чувства и эмоции. Жанры: ода, элегия, сонет, песня, послание, эпиграмма, бардовская песня.<br><strong>Драма</strong> – род литературы, предназначенный для сценической постановки. Жанры: трагедия, комедия, драма.<br><strong>Как отличить эпос от лирики?</strong> В эпическом произведении есть сюжет, герои, события. Лирическое – это речь автора или персонажа о своих чувствах.<br><strong>Примеры:</strong> «Капитанская дочка» (эпос), «Бородино» (лирика), «Ревизор» (драма).</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Литературные направления</div>
+                <div class="panel"><p><strong>Классицизм</strong> – строгие правила, герои-образцы, деление на положительных и отрицательных персонажей (А. С. Грибоедов - комедия "Горе от ума").<br><strong>Сентиментализм</strong> – внимание к чувствам простых людей, культ природы (Н. М. Карамзин - повесть «Бедная Лиза»).<br><strong>Романтизм</strong> – исключительный герой в исключительных обстоятельствах, конфликт личности и общества (М. Ю. Лермонтов - поэма «Мцыри»).<br><strong>Реализм</strong> – правдивое изображение типичных характеров в типичных обстоятельствах (Л. Н. Толстой - роман-эпопея "Война и мир", Ф. М. Достоевский - роман "Преступление и наказание").<br><strong>Как определить направление?</strong> Обратите внимание на: идеального героя (классицизм), чувствительность (сентиментализм), необычную личность и природу (романтизм), социальные проблемы (реализм).</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Средства выразительности</div>
+                <div class="panel"><ul><li><strong>Эпитет</strong> – Образное определение, которое указывает на существенный признак предмета или явления: «золотая осень», «ласковый ветер».</li><li><strong>Сравнение</strong> – уподобление, сопоставление явлений / предметов на основе общего признака: «Глупые ишо, а сердчишки-то болят, как у больших…» (М.А. Шолохов).</li><li><strong>Метафора</strong> – Перенесение качества одного предмета / явления на другой на основе сходства или контраста. Скрытое сравнение: «Горит восток зарею новой» (А.C. Пушкин).</li><li><strong>Олицетворение</strong> – Наделение неодушевленных предметов свойствами одушевленных: «ветер воет», «взгрустнулось роще».</li><li><strong>Антитеза</strong> – противопоставление: «война и мир», «толстый и тонкий».</li></ul></div>
+                <div class="accordion" onclick="togglePanel(this)">Стихотворные размеры</div>
+                <div class="panel"><p><strong>Хорей</strong> – ударение на первый слог: «Бу́ря мгло́ю не́бо кро́ет».<br><strong>Ямб</strong> – ударение на второй слог: «Мой дя́дя са́мых че́стных пра́вил…»<br><strong>Дактиль</strong> – ударение на первый, потом два безударных: «Вы́рыта за́ступом я́ма глубо́кая».<br><strong>Амфибрахий</strong> – ударение на второй: «Сижу́ за решёткой в темнице сырой».<br><strong>Анапест</strong> – ударение на третий: «Прозвуча́ло над я́сной реко́ю».</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Композиция и сюжет</div>
+                <div class="panel"><p><strong>Экспозиция</strong> – представление героев и обстановки до основного действия.<br><strong>Завязка</strong> – событие, которое запускает конфликт.<br><strong>Развитие действия</strong> – цепь событий, нарастание напряжения.<br><strong>Кульминация</strong> – высшая точка конфликта.<br><strong>Развязка</strong> – разрешение конфликта.<br><strong>Эпилог</strong> – заключение, судьба героев после основной истории.<br><strong>Пример:</strong> в «Капитанской дочке»: экспозиция – детство Гринёва, завязка – встреча с Пугачёвым в степи, кульминация – казнь Миронова, развязка – освобождение Маши, эпилог – приговор Петра.</p></div>
+            </div>
+        </section>
+        <section id="analysis-section" class="section" style="display:none;">
+            <div class="container">
+                <h2>Анализ художественных произведений</h2>
+                <div class="accordion" onclick="togglePanel(this)">Как анализировать эпическое произведение? (план)</div>
+                <div class="panel"><p>1. История создания (время, обстоятельства).<br>2. Жанр и литературное направление.<br>3. Тема, проблема, идея (основная мысль).<br>4. Сюжет и композиция (экспозиция, завязка, кульминация, развязка).<br>5. Система образов (главные и второстепенные герои).<br>6. Художественные средства (эпитеты, метафоры и т.д.).<br>7. Значение произведения.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Как анализировать стихотворение?</div>
+                <div class="panel"><p>1. Автор, название, история создания.<br>2. Лирический герой и его чувства.<br>3. Тема, идея, настроение.<br>4. Композиция (сколько частей, развитие мысли).<br>5. Изобразительно-выразительные средства (эпитеты, метафоры, сравнения, олицетворения).<br>6. Стихотворный размер, рифма, звукопись.<br>7. Моё впечатление.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Капитанская дочка» (Пушкин)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1836 г., на основе архивов о восстании Пугачёва.<br><strong>Жанр:</strong> историческая повесть, реализм.<br><strong>Темы:</strong> долг, честь, любовь, милосердие, крестьянская война.<br><strong>Идея:</strong> честь дороже жизни, подлинное благородство проявляется в испытаниях.<br><strong>Композиция:</strong> кольцевая, повествование от лица Гринёва.<br><strong>Герои:</strong> Гринёв (честь), Швабрин (подлость), Пугачёв (противоречивость), Маша Миронова (верность).<br><strong>Значение:</strong> один из первых исторических романов в России.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Тимур и его команда» (Гайдар)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1940 г., идея тимуровского движения.<br><strong>Жанр:</strong> повесть, социалистический реализм.<br><strong>Тема:</strong> бескорыстная помощь, добро и зло.<br><strong>Идея:</strong> каждый может делать добрые дела тайно и бескорыстно.<br><strong>Герои:</strong> Тимур (лидер), Женя (смелая), Квакин (антагонист).<br><strong>Значение:</strong> породило реальное тимуровское движение.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Детство» (Толстой)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1852 г., автобиографическая повесть.<br><strong>Жанр:</strong> автобиографическая повесть, реализм.<br><strong>Тема:</strong> становление личности, детские переживания.<br><strong>Идея:</strong> детство – важнейший этап формирования души.<br><strong>Герои:</strong> Николенька, мать, Карл Иваныч, Наталья Савишна.<br><strong>Значение:</strong> новаторское изображение внутреннего мира ребёнка.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Муму» (Тургенев)</div>
+                <div class="panel"><p><strong>История создания:</strong> написан под арестом в 1852 г., реальная история.<br><strong>Жанр:</strong> рассказ, реализм.<br><strong>Тема:</strong> бесправие крепостных, жестокость помещиков.<br><strong>Идея:</strong> протест против угнетения человека, сила характера.<br><strong>Герои:</strong> Герасим (богатырь, добрый), барыня (деспот), Муму (символ верности).<br><strong>Значение:</strong> обличение крепостного права.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Белые ночи» (Достоевский)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1848 г., ранний Достоевский.<br><strong>Жанр:</strong> сентиментальная повесть, реализм с элементами романтизма.<br><strong>Тема:</strong> одиночество, мечтательность, неразделённая любовь.<br><strong>Идея:</strong> мечты не заменяют реальной жизни, но дают минуты счастья.<br><strong>Герои:</strong> Мечтатель, Настенька.<br><strong>Смысл названия:</strong> символизирует нереальность, призрачность любви.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Ревизор» (Гоголь)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1836 г., сюжет подсказан Пушкиным.<br><strong>Жанр:</strong> комедия, реализм с гротеском.<br><strong>Тема:</strong> разоблачение чиновничьего произвола, взяточничества.<br><strong>Идея:</strong> «сам себя боится ревизор – это страх совести».<br><strong>Композиция:</strong> классическая, немая сцена.<br><strong>Герои:</strong> Хлестаков, Городничий, Осип.<br><strong>Значение:</strong> обличение бюрократической системы.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Маленький принц» (Сент-Экзюпери)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1942 г., философская сказка.<br><strong>Жанр:</strong> философская сказка-притча.<br><strong>Темы:</strong> дружба, любовь, ответственность, одиночество.<br><strong>Идея:</strong> «зорко одно лишь сердце», главное невидимо глазами.<br><strong>Герои:</strong> Маленький принц, Лис, Роза.<br><strong>Символы:</strong> пустыня, звезды, вода, забота о розе.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Обломов» (Гончаров)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1859 г., роман о «лишнем человеке».<br><strong>Жанр:</strong> социально-психологический роман.<br><strong>Тема:</strong> апатия, лень, «обломовщина».<br><strong>Идея:</strong> осуждение праздности и воспевание деятельной любви.<br><strong>Антитеза:</strong> Обломов – Штольц.<br><strong>Значение:</strong> введение понятия «обломовщина».</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Герой нашего времени» (Лермонтов)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1838-1840 гг.<br><strong>Жанр:</strong> психологический роман, романтизм + реализм.<br><strong>Тема:</strong> судьба незаурядной личности в эпоху безвременья.<br><strong>Идея:</strong> трагедия умного, но бесполезного человека.<br><strong>Композиция:</strong> хронологически нарушена, углубляет психологизм.<br><strong>Герои:</strong> Печорин, Бэла, Максим Максимыч, Мери, Вера, Грушницкий.<br><strong>Смысл названия:</strong> порок целого поколения.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Евгений Онегин» (Пушкин)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1823-1830 гг., «энциклопедия русской жизни».<br><strong>Жанр:</strong> роман в стихах, реализм.<br><strong>Тема:</strong> судьба молодого дворянина, любовь, долг, честь.<br><strong>Герои:</strong> Онегин, Ленский, Татьяна – нравственный идеал.<br><strong>Композиция:</strong> «онегинская строфа», лирические отступления.<br><strong>Значение:</strong> создал тип «лишнего человека».</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Бесы» (Достоевский)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1871-1872 гг., реакция на революционный террор.<br><strong>Жанр:</strong> роман-памфлет, философский реализм.<br><strong>Тема:</strong> деструктивная сила нигилизма, моральное разложение.<br><strong>Идея:</strong> «бесы» – ложные идеи, вселившиеся в людей.<br><strong>Герои:</strong> Ставрогин, Пётр Верховенский, Кириллов, Шатов.<br><strong>Символика:</strong> эпиграф из евангельской легенды о бесах.<br><strong>Значение:</strong> предупреждение об опасности радикализма.</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Горе от ума» (Грибоедов)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1822-1824 гг., комедия.<br><strong>Жанр:</strong> комедия в стихах, классицизм с элементами реализма.<br><strong>Тема:</strong> ум и глупость, конфликт свободомыслия с чинопочитанием.<br><strong>Идея:</strong> «ум, чуждый практической мудрости, осуждён обществом».<br><strong>Герои:</strong> Чацкий, Фамусов, Молчалин, Софья.<br><strong>Крылатые фразы:</strong> «Служить бы рад, прислуживаться тошно», «А судьи кто?».</p></div>
+                <div class="accordion" onclick="togglePanel(this)">Анализ «Собачье сердце» (Булгаков)</div>
+                <div class="panel"><p><strong>История создания:</strong> 1925 г., повесть-предупреждение.<br><strong>Жанр:</strong> сатирическая повесть, гротеск.<br><strong>Тема:</strong> вторжение в законы природы, социальное шарлатанство.<br><strong>Идея:</strong> «революция, начавшаяся с насилия над собакой, порождает чудовище».<br><strong>Герои:</strong> профессор Преображенский, Шариков, Швондер.<br><strong>Значение:</strong> критика нигилизма и поспешных преобразований.</p></div>
+            </div>
+        </section>
+        <section id="tests-section" class="section" style="display:none;">
+            <div class="container">
+                <h2>Интерактивные тесты по литературе</h2>
+                <div class="test-selector" id="testSelector"></div>
+                <div id="tests-container"></div>
+            </div>
+        </section>
+        <section id="films-section" class="section" style="display:none;">
+            <div class="container">
+                <h2>Экранизация произведений</h2>
+                <div style="background:#fefaf2; padding:2rem; border-radius:28px; text-align:center; border:1px solid #ede3d6;">
+                    <p>Скачайте PDF-файл со списком фильмов и мультфильмов по изученным книгам.</p>
+                    <a href="https://disk.yandex.ru/d/1KcX7iLOt4hW-A" target="_blank" style="background:#e0e8d6; color:#2c4b2c; padding:0.7rem 1.8rem; display:inline-block; border-radius:40px; text-decoration:none; font-weight:600;">Скачать PDF (список экранизаций)</a>
+                </div>
+            </div>
+        </section>
+        <section id="team-section" class="section" style="display:none;">
+            <div class="container">
+                <h2>Команда проекта</h2>
+                <div class="team-section">
+                    <div class="team-members">
+                        <div class="team-member-card">
+                            <img src="https://qrto.org/5zGBSg" alt="QR Соломатова Алёна" onerror="this.src='https://i.pinimg.com/736x/01/9c/ac/019cacb298ec4fdbffb6ba59ddac8ff9.jpg'">
+                            <p onclick="window.open('https://vk.com/but_a', '_blank')">Соломатова Алёна</p>
+                        </div>
+                        <div class="team-member-card">
+                            <img src="https://qrto.org/t7ZpiT" alt="QR Жуманбаева Жасмин" onerror="this.src='https://i.pinimg.com/736x/55/ab/cd/55abcd4c6465cb57ef342334f955dc10.jpg'">
+                            <p onclick="window.open('https://vk.com/yalozhka', '_blank')">Жуманбаева Жасмин</p>
+                        </div>
+                        <div class="team-member-card">
+                            <img src="https://qrto.org/Dnyg4O" alt="QR Вагина Александра" onerror="this.src='https://i.pinimg.com/736x/f2/d3/0a/f2d30a04d7aca9cbfd1dc8b1210c3182.jpg'">
+                            <p onclick="window.open('https://vk.com/heeeyyy_my_dear', '_blank')">Вагина Александра</p>
+                        </div>
+                    </div>
+                    <p class="practice-info">Проект создан в рамках практики студентов УрГПУ, ИФМК, гр. РиЛ - 2531з</p>
+                </div>
+            </div>
+        </section>
+        <section id="about-section" class="section" style="display:none;">
+            <div class="container">
+                <h2>О нас</h2>
+                <div class="about-section">
+                    <p>Мы – команда студентов 1 курса Института филологии и межкультурной коммуникации Уральского государственного педагогического университета (гр. РиЛ-2531з).</p>
+                    <p>Этот сайт создан в рамках учебной практики для учеников средней школы. Наша цель – сделать изучение литературы интересным и доступным. Здесь вы найдёте краткие содержания книг, анализы произведений, интерактивные тесты и полезные материалы по теории литературы.</p>
+                    <p>Надеемся, что наш проект поможет вам полюбить чтение и лучше понимать классику.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer">
+        <div class="container"><p>© 2026 Ёжик Маяковского | Образовательный проект для средней школы</p></div>
+    </footer>
+    <div id="bookModal" class="modal"><div class="modal-content"><span class="close-modal">&times;</span><div id="modalBody"></div></div></div>
+    <script>
+        // Полный список книг (все данные сохранены, ссылки на чтение рабочие)
+        const allBooksList = [
+            { id: "kapitanskaya-dochka", title: "Капитанская дочка", author: "Александр Пушкин", coverUrl: "https://content.img-gorod.ru/pim/products/images/ba/87/01933312-4792-79aa-a568-edfc4569ba87.jpg?width=2560&height=1264", shortDesc: "Историческая повесть о любви, чести и Пугачёвском бунте.", fullInfo: { authorBio: "Александр Сергеевич Пушкин (1799–1837) — великий русский поэт, прозаик, основоположник современного русского литературного языка. Повесть «Капитанская дочка» стала вершиной его прозаического творчества.", written: "Повесть написана в 1836 году. Опубликована в журнале «Современник» незадолго до гибели поэта. Пушкин использовал подлинные архивные материалы о восстании Пугачёва.", about: "Действие происходит во время Крестьянской войны 1773–1775 годов под предводительством Емельяна Пугачёва. Молодой дворянин Пётр Гринёв отправлен на службу в Белогорскую крепость. Там он встречает дочь капитана Миронова — Машу. Через испытания, предательство и любовь герои сохраняют честь и достоинство.", heroes: ["Пётр Гринёв — честный, благородный офицер, от лица которого ведётся повествование.", "Маша Миронова — капитанская дочка, скромная и мужественная девушка.", "Емельян Пугачёв — предводитель восстания, противоречивый, но великодушный вождь.", "Швабрин — антипод Гринёва, подлый и трусливый офицер."], readLink: "https://ilibrary.ru/text/107/p.1/index.html", adaptations: ["Капитанская дочка (1958, фильм)", "Капитанская дочка (2005, сериал)"] } },
+            { id: "timur-i-ego-komanda", title: "Тимур и его команда", author: "Аркадий Гайдар", coverUrl: "https://content.img-gorod.ru/pim/products/images/cb/92/018fa2c9-a1f7-7c64-baf4-853ef8cdcb92.jpg?width=2560&height=1264", shortDesc: "Повесть о благородстве, взаимовыручке и тайных добрых делах.", fullInfo: { authorBio: "Аркадий Петрович Гайдар (1904–1941) — советский детский писатель, участник Гражданской и Великой Отечественной войн.", written: "Повесть написана в 1940 году. Гайдар создал образ тимуровского движения, которое стало массовым в СССР.", about: "Мальчик Тимур организует команду, которая тайно помогает семьям красноармейцев и пожилым людям. Они защищают слабых, совершают добрые дела, борются с хулиганами. Книга учит бескорыстию и патриотизму.", heroes: ["Тимур Гараев — вожак команды, справедливый и смелый подросток.", "Женя Александрова — девочка, которая подружилась с тимуровцами.", "Ольга — старшая сестра Жени, сначала не понимает Тимура.", "Михаил Квакин — предводитель хулиганов."], readLink: "https://ilibrary.ru/text/5242/p.1/index.html", adaptations: ["Тимур и его команда (1940, фильм)", "Тимур и его команда (1976, фильм)"] } },
+            { id: "detstvo", title: "Детство", author: "Лев Толстой", coverUrl: "https://content.img-gorod.ru/pim/products/images/81/d3/0197fd0e-a6c4-795c-bdef-943c937581d3.jpg?width=2560&height=1264", shortDesc: "Автобиографическая повесть о внутреннем мире мальчика.", fullInfo: { authorBio: "Лев Николаевич Толстой (1828–1910) — великий русский писатель и мыслитель. «Детство» — его первая повесть.", written: "Повесть написана в 1852 году и опубликована в журнале «Современник». Это первая часть автобиографической трилогии («Детство», «Отрочество», «Юность»).", about: "Рассказ о жизни Николеньки Иртеньева, его радостях и горестях, первой любви, отношениях с близкими. Повесть показывает становление характера ребёнка в дворянской семье.", heroes: ["Николенька Иртеньев — чувствительный, наблюдательный мальчик.", "Маман — мать Николеньки, добрая и нежная женщина.", "Карл Иваныч — учитель, добрый старик.", "Наталья Савишна — преданная служанка, заменившая мать."], readLink: "https://ilibrary.ru/text/1179/p.1/index.html", adaptations: ["Детство (1973, постановка)"] } },
+            { id: "mumu", title: "Муму", author: "Иван Тургенев", coverUrl: "https://content.img-gorod.ru/pim/products/images/7a/7b/018fa165-c820-7f44-a152-0dc132447a7b.jpg?width=2560&height=1264", shortDesc: "Повесть о крепостном праве и верной собаке.", fullInfo: { authorBio: "Иван Сергеевич Тургенев (1818–1883) — русский писатель-реалист.", written: "1854 год, написан под арестом.", about: "Немой дворник Герасим вынужден утопить свою единственную подругу — собаку Муму.", heroes: ["Барыня — старая и богатая вдова, деспотичная, властная и жестокая.", "Герасим — дворник в доме барыни, глухонемой с рождения, могучий, добрый, верный.", "Капитон Климов — башмачник барыни.", "Татьяна — прачка барыни, 28 лет, худенькая и белокурaя, робкая.", "Гаврила Андреич — дворецкий барыни, трусливый, услужливый, хитрый."], readLink: "https://ilibrary.ru/text/1250/p.1/index.html", adaptations: ["Муму (1959, фильм)"] } },
+            { id: "belye-nochi", title: "Белые ночи", author: "Фёдор Достоевский", coverUrl: "https://content.img-gorod.ru/pim/products/images/91/b3/0197eda1-476f-75f7-aaf6-e674a5de91b3.jpg?width=2560&height=1264", shortDesc: "Лирическая повесть о мечтателе и Настеньке.", fullInfo: { authorBio: "Фёдор Михайлович Достоевский (1821–1881) — русский писатель, мыслитель.", written: "1848 год", about: "История одинокого мечтателя, который влюбляется в девушку Настеньку.", heroes: ["Мечтатель – молодой бедный чиновник, одинокий и тонко чувствующий человек.", "Настенька – юная, неискушенная девушка, большая мечтательница.", "Бабушка – родная бабушка Настеньки, которая воспитала девочку после смерти ее родителей.", "Постоялец – жених Настеньки, прагматичный и здравомыслящий молодой человек."], readLink: "https://ilibrary.ru/text/29/p.1/index.html", adaptations: ["Белые ночи (1959, фильм)"] } },
+            { id: "revizor", title: "Ревизор", author: "Николай Гоголь", coverUrl: "https://content.img-gorod.ru/pim/products/images/d1/8e/018fa188-8a0b-776e-866b-7adf979fd18e.jpg?width=2560&height=1264", shortDesc: "Комедия о мнимом ревизоре и чиновниках.", fullInfo: { authorBio: "Николай Васильевич Гоголь (1809–1852) — русский писатель.", written: "1836 год", about: "В уездном городе принимают проезжего Хлестакова за ревизора.", heroes: ["Иван Александрович Хлестаков – «чиновник» из Петербурга, невзрачный юноша.", "Осип – слуга Хлестакова, плутоватый человек.", "Городничий – пожилой высокомерный человек, взяточник.", "Анна Андреевна – жена городничего, провинциальная кокетка.", "Марья Антоновна – дочка городничего, наивная провинциальная девушка.", "Бобчинский и Добчинский – два очень похожих помещика.", "Аммос Федорович Ляпкин-Тяпкин – судья.", "Артемий Филиппович Земляника – попечитель богоугодных заведений.", "Лука Лукич Хлопов — почтмейстер."], readLink: "https://ilibrary.ru/text/473/p.1/index.html", adaptations: ["Ревизор (1952, постановка)", "Ревизор (1982, постановка)"] } },
+            { id: "maliy-princ", title: "Маленький принц", author: "Антуан де Сент-Экзюпери", coverUrl: "https://content.img-gorod.ru/pim/products/images/6a/d9/018fa1c2-2195-7e5a-ac96-9ec74f0b6ad9.jpg?width=2560&height=1264", shortDesc: "Философская сказка о дружбе и любви.", fullInfo: { authorBio: "Антуан де Сент-Экзюпери (1900–1944) — французский писатель, лётчик.", written: "1942 год", about: "Маленький принц путешествует по планетам, встречает Лиса и учится отвечать за тех, кого приручил.", heroes: ["Маленький принц — чистый, мудрый не по годам.", "Лис — символ мудрости, учитель.", "Роза — капризный цветок, которого приручил принц.", "Лётчик — рассказчик, повзрослевший ребёнок."], readLink: "https://deti-online.com/skazki/malenkiy-princ/", adaptations: ["Мультфильм 2015"] } },
+            { id: "oblomov", title: "Обломов", author: "Иван Гончаров", coverUrl: "https://content.img-gorod.ru/pim/products/images/d4/e3/018fa295-d9b9-7c89-99e8-f462dbd9d4e3.jpg?width=2560&height=1264", shortDesc: "Роман о «лишнем человеке» и обломовщине.", fullInfo: { authorBio: "Иван Александрович Гончаров (1812–1891) — русский писатель.", written: "1859 год", about: "История Ильи Ильича Обломова, который всю жизнь проводит на диване.", heroes: ["Илья Ильич Обломов — ленивый, добрый, мечтательный барин.", "Андрей Штольц — деятельный, рациональный друг Обломова.", "Ольга Ильинская — девушка, которая хотела спасти Обломова.", "Агафья Пшеницына — простая, заботливая вдова."], readLink: "https://ilibrary.ru/text/475/p.1/index.html", adaptations: ["Обломов (1978, фильм)"] } },
+            { id: "geroy-nashego-vremeni", title: "Герой нашего времени", author: "Михаил Лермонтов", coverUrl: "https://content.img-gorod.ru/pim/products/images/c8/b9/0193b41b-f057-7457-9bd8-90226850c8b9.jpg?width=2560&height=1264", shortDesc: "Социально-психологический роман о Печорине.", fullInfo: { authorBio: "Михаил Юрьевич Лермонтов (1814–1841) — русский поэт, прозаик.", written: "1838-1840 гг.", about: "Печорин — «лишний человек», ищущий смысл жизни, но приносящий несчастья другим.", heroes: ["Григорий Александрович Печорин — рефлексирующий эгоист.", "Бэла — черкешенка, которую Печорин похитил.", "Максим Максимыч — добрый штабс-капитан.", "Грушницкий — юнкер, пародия на Печорина.", "Княжна Мери — светская девушка.", "Вера — замужняя женщина, которую любил Печорин."], readLink: "https://ilibrary.ru/text/12/p.1/index.html", adaptations: ["Герой нашего времени (1965, 2006)"] } },
+            { id: "evgeniy-onegin", title: "Евгений Онегин", author: "Александр Пушкин", coverUrl: "https://content.img-gorod.ru/pim/products/images/4c/ed/018fa22c-3daf-7c18-be28-cc424e3e4ced.jpg?width=2560&height=1264", shortDesc: "Роман в стихах о жизни русского дворянства.", fullInfo: { authorBio: "Александр Сергеевич Пушкин (1799–1837) — основоположник русского реализма.", written: "1823-1830 гг.", about: "История разочарованного эгоиста Онегина и преданной любви Татьяны.", heroes: ["Евгений Онегин — петербургский денди, скучающий аристократ.", "Владимир Ленский — молодой поэт-романтик.", "Татьяна Ларина — нравственный идеал, искренняя и глубокая натура.", "Ольга Ларина — весёлая, простая сестра Татьяны."], readLink: "https://ilibrary.ru/text/436/p.1/index.html", adaptations: ["Евгений Онегин (1958, опера)", "Евгений Онегин (1999, фильм)"] } },
+            { id: "besy", title: "Бесы", author: "Фёдор Достоевский", coverUrl: "https://content.img-gorod.ru/pim/products/images/a1/6a/018fa23a-d035-78b0-8765-ed221911a16a.jpg?width=2560&height=1264", shortDesc: "Философский роман о нигилизме и революционном терроре.", fullInfo: { authorBio: "Фёдор Михайлович Достоевский (1821–1881) — классик психологической прозы.", written: "1871–1872 гг.", about: "Группа нигилистов под руководством Петра Верховенского совершает убийства, стремясь к хаосу.", heroes: ["Николай Ставрогин — демоническая личность, развращённый и бесчувственный.", "Пётр Верховенский — циничный организатор кружка.", "Кириллов — философ, который верит в самоубийство.", "Шатов — бывший нигилист, вернувшийся к вере."], readLink: "https://ilibrary.ru/text/1544/p.1/index.html", adaptations: ["Бесы (2014, сериал)"] } },
+            { id: "gore-ot-uma", title: "Горе от ума", author: "Александр Грибоедов", coverUrl: "https://content.img-gorod.ru/pim/products/images/80/70/018fa15f-b954-7ef0-86dd-29fde1088070.jpg?width=2560&height=1264", shortDesc: "Комедия в стихах о столкновении «века нынешнего» и «века минувшего».", fullInfo: { authorBio: "Александр Сергеевич Грибоедов (1795–1829) — русский дипломат, драматург.", written: "1822–1824 гг.", about: "Чацкий возвращается в Москву и видит, что общество не изменилось: чинопочитание, косность, лицемерие.", heroes: ["Александр Андреевич Чацкий — передовой дворянин, умный и независимый.", "Павел Афанасьевич Фамусов — консерватор, управляющий в казённом месте.", "Софья Фамусова — дочь Фамусова, двойственная натура.", "Алексей Степанович Молчалин — секретарь, приспособленец.", "Сергей Сергеевич Скалозуб — полковник, тупой карьерист."], readLink: "https://ilibrary.ru/text/5/p.1/index.html", adaptations: ["Горе от ума (1952, 1977) — телеспектакли"] } },
+            { id: "sobachye-serdce", title: "Собачье сердце", author: "Михаил Булгаков", coverUrl: "https://content.img-gorod.ru/pim/products/images/bc/d6/018fa1c6-8412-782f-9807-bf6955f7bcd6.jpg?width=2560&height=1264", shortDesc: "Сатирическая повесть об эксперименте по превращению пса в человека.", fullInfo: { authorBio: "Михаил Афанасьевич Булгаков (1891–1940) — русский писатель, драматург.", written: "1925 год, издана в 1987 после перестройки.", about: "Профессор Преображенский пересаживает собаке гипофиз человека и получает Шарикова — грубого негодяя.", heroes: ["Филипп Филиппович Преображенский — профессор, европейское светило.", "Полиграф Полиграфович Шариков — результат эксперимента, наглый и безкультурный.", "Иван Арнольдович Борменталь — ассистент профессора.", "Швондер — председатель домкома, бюрократ."], readLink: "https://rushist.com/index.php/rus-literature/3084-bulgakov-sobache-serdtse-polnyj-tekst", adaptations: ["Собачье сердце (1988, фильм)"] } }
+        ];
+
+        // Полный набор тестов для всех книг (здесь приведены все тесты, включая добавленные для остальных произведений)
+        const testBank = {
+            "Капитанская дочка": [
+                { question: "От чьего имени ведется повествование в повести «Капитанская дочка»?", options: ["от лица автора в форме полевых записок", "от лица Емельяна Пугачева", "от лица Гринева в форме дневниковых записей", "от лица Марьи, которая рассказывает эту историю своей дочери"], correct: 2 },
+                { question: "Петр старался следовать наказу отца – поступать в жизни честно. Укажи первый случай, когда он проявил требовательность к слуге и сохранил свою честь:", options: ["когда подарил бродяге, спасшему его во время бурана, свой заячий тулуп", "когда отдал деньги, проигранные им в бильярд", "когда отругал Савельича за то, что тот не хотел дать денег"], correct: 1 },
+                { question: "Почему Гринев был разочарован направлением на службу в Оренбургскую губернию?", options: ["Петру хотелось служить в столице", "Гринев не хотел покидать отчий дом", "Петр не был готов к военной службе, его влекло искусство", "Гринев собирался поступить в университет, а не становиться военным"], correct: 0 },
+                { question: "С какой целью в повесть вводится сон Гринёва?", options: ["характеризует Гринёва", "предвещает развитие отношений двух персонажей", "характеризует Пугачёва", "подчёркивает кровожадность Пугачёва"], correct: 1 },
+                { question: "О ком из героев идет речь в цитате: «Он был лет сорока, росту среднего, худощав и широкоплеч. В черной бороде его показывалась проседь; живые большие глаза так и бегали»?", options: ["о Савельиче", "о Петре Гриневе", "об Емельяне Пугачеве", "об Алексее Швабрине"], correct: 2 },
+                { question: "Почему Швабрин относился к Гриневу с неприязнью?", options: ["Гринев получил должность, которую должны были дать Швабрину", "Алексей считал Петра своим соперником в борьбе за руку и сердце Маши", "Гринев, напившись, оскорбил Швабрина", "Алексей и Петр имели противоположные политические взгляды"], correct: 1 },
+                { question: "Из-за чего Гринев и Швабрин встретились на дуэли?", options: ["Швабрин оскорбил Машу, сказав, что она падкая на материальные подношения", "Алексей оскорбил Петра, сказав, что он бездарный поэт", "Швабрин и Гринев повздорили, обсуждая политические вопросы", "Алексей подставил Петра на службе"], correct: 0 },
+                { question: "Как в дуэли проявились характеры героев?", options: ["Швабрин проявил честность и признал свою клевету", "Гринев попросил прощения у Швабрина", "Швабрин подло уколол шпагой Гринева в спину, когда тот обернулся на оклик", "Гринев оскорбил Швабрина бранными словами и убил его"], correct: 2 },
+                { question: "Какое известие получил капитан Белогорской крепости из Оренбурга?", options: ["О предстоящем нападении киргизцев", "О возможном нападении мятежников под руководством самозванца Е.Пугачёва", "О предстоящем сражении с башкирцами"], correct: 1 },
+                { question: "Захватив Белогорскую крепость и казнив офицеров, Пугачев вечером вызвал к себе Гринева. За ужином они разговаривают о прошедшем штурме крепости. Пугачев предлагает Гриневу перейти в его войско или дать обещание не воевать против него. Что ответил на это Гринев?", options: ["с радостью согласился примкнуть к войску Пугачева", "умолял отпустить его", "отвечает искренне, что не может нарушить воинского долга и даже не обещает не воевать против него", "просить заступиться за Машу, и тогда он будет ему служить"], correct: 2 },
+                { question: "Как реагирует на эти слова Пугачев?", options: ["осерчал и приказал казнить Гринева", "тронут искренностью Гринева и отпускает его на все 4 стороны со словами: «Казнить – так казнить, миловать – так миловать»…", "приказал хорошенько высечь Гринева", "дарит ему лошадь, шубу и деньги"], correct: 1 },
+                { question: "Почему Пугачев отпустил Гринева, не казнив его вместе с капитаном и поручиком?", options: ["Пугачев так отблагодарил Гринева за то, что Петр когда-то подарил Емельяну заячий тулуп", "Пугачев хотел, чтобы Гринев рассказал офицерам о том, на что способны народные силы", "Пугачев узнал в Гриневе дальнего родственника", "Пугачев узнал в Гриневе бывшего барина, который был к нему всегда добр"], correct: 0 },
+                { question: "Каким хитрым способом Гриневу удалось освободить Машу из плена Швабрина?", options: ["он вызвал Швабрина на дуэль и расстрелял его из пистолета", "он обратился к Пугачеву с просьбой помочь освободить сироту, которую держит в неволе Швабрин", "Гринев переоделся в разбойника и выкрал Машу"], correct: 1 },
+                { question: "Какую сказку рассказал Пугачев Гриневу при очередной встрече, когда они ехали в крепость освобождать Машу?", options: ["о курице и петухе", "об овце и баране", "о вороне, который живет 300 лет (он ест падаль) и об орле, который живет 30 лет (питается живой кровью)"], correct: 2 },
+                { question: "Кто из героев отверг предложение служить Пугачеву словами: «Я природный дворянин; я присягал государыне императрице: тебе служить не могу»?", options: ["Алексей Швабрин", "Петр Гринев", "Иван Миронов", "Архип Савельич"], correct: 1 },
+                { question: "За что Гриневу грозило повешение, а в итоге — пожизненная ссылка в Сибирь?", options: ["за связь с бунтовщиком", "за предательство капитана крепости", "за убийство человека", "за то, что Петр похитил Машу"], correct: 0 },
+                { question: "Пройдя много испытаний, возмужал ли и сохранил ли Петр Гринев верность долгу и свое честное имя:", options: ["нет, так как он общался с Пугачевым", "да, так как во всех ситуациях и встречах с Пугачевым он открыто говорил о своем воинском долге и не уронил своей чести", "не всегда, иногда он поступал против совести"], correct: 1 },
+                { question: "Каким изобразил А.С.Пушкин Емельяна Пугачева, руководителя крестьянской войны?", options: ["только злодеем, жестоким разбойником", "только добрым, милосердным человеком", "жестоким злодеем, который проливал кровь людей, и добрым человеком"], correct: 2 },
+                { question: "Чей это портрет? «Она была в белом утреннем платье, в ночном чепце и в душегрейке. Ей казалось лет сорок. Лицо её, полное и румяное, выражало важность и спокойствие, а голубые глаза и лёгкая улыбка имели прелесть неизъяснимую…»", options: ["Марии Мироновой", "Василисы Егоровны", "Екатерины II", "Авдотьи Васильевны"], correct: 2 },
+                { question: "Как удалось спасти Петра Гринева от ссылки?", options: ["Маша разыскала свидетеля, который подтвердил на суде невиновность Гринева", "Маша лично попросила у императрицы освободить возлюбленного", "Гринев в последний момент позвал на суд Машу для дачи показаний", "Савельич предоставил доказательства того, что Швабрин оболгал Гринева"], correct: 1 },
+                { question: "В чём заключается смысл названия повести? Маша Миронова — …", options: ["единственный женский персонаж повести", "стоит в центре сюжета", "носительница высокой нравственности и чести", "дочь погибшего русского офицера"], correct: 2 },
+                { question: "Соотнесите элементы композиции и элементы развития любовного сюжета. А) экспозиция – детство Петруши; Б) завязка – знакомство с Машей; В) кульминация – дуэль, письмо отца; Г) развязка – освобождение Гринёва, женитьба.", options: ["А-3,Б-4,В-1,Г-2", "А-1,Б-2,В-3,Г-4", "А-4,Б-3,В-2,Г-1", "А-2,Б-1,В-4,Г-3"], correct: 0 },
+                { question: "Какова основная проблематика повести «Капитанская дочка»?", options: ["проблема любви", "проблема чести, долга и милосердия", "проблема роли народа в развитии общества", "проблема сопоставления родового и служивого дворянства"], correct: 1 }
+            ],
+            "Тимур и его команда": [
+                { question: "О каком времени рассказывает эта повесть?", options: ["о мирном времени перед Великой Отечественной войной", "военное время", "современное время"], correct: 0 },
+                { question: "Для чего Гайдар написал такую повесть?", options: ["чтобы повеселить читателей интересной книгой", "чтобы ребята брали пример с Тимура", "показать, что трудные дела можно делать с выдумкой и удовольствием"], correct: 1 },
+                { question: "Кому помогала команда Тимура?", options: ["тем, кто нуждался в помощи", "тем, кто жил по соседству", "тем семьям, у кого кто-то служил в армии"], correct: 2 },
+                { question: "Как звали главную героиню повести (подругу Тимура)?", options: ["Светлана", "Женя", "Ольга"], correct: 1 },
+                { question: "Где у команды Тимура был штаб?", options: ["в доме Тимура", "в школе", "в старом сарае"], correct: 2 },
+                { question: "Чем отличалась команда Тимура от других?", options: ["ничем", "делала добрые дела", "ссорилась с командой Квакина"], correct: 1 },
+                { question: "Почему Тимур оказался во главе команды?", options: ["он был самый старший", "он был самый справедливый", "он был самый сильный"], correct: 1 },
+                { question: "Где располагался боевой штаб Тимура и его команды?", options: ["в подвале", "в лесу", "на чердаке"], correct: 2 },
+                { question: "Почему Тимур был командиром?", options: ["был самый старший", "был самый сильный", "был самый справедливый"], correct: 2 },
+                { question: "Как относились тимуровцы к шайке Квакина?", options: ["звали их в свою команду", "проводили мирные переговоры", "жаловались родственникам хулиганов"], correct: 1 },
+                { question: "Что помогло Квакину исправиться?", options: ["ему надоело быть плохим", "он понял, что добро побеждает зло", "стойкость и справедливость Тимура"], correct: 2 },
+                { question: "Назовите фамилию главного героя повести:", options: ["Гараев", "Ковалев", "Смирнов"], correct: 0 },
+                { question: "Кто не является членом команды Тимура:", options: ["Сима Симаков", "Коля Колокольчиков", "Мишка Квакин"], correct: 2 },
+                { question: "Как звали собаку Тимура:", options: ["Мухтар", "Тайфун", "Рита"], correct: 1 },
+                { question: "На воротах каких домов тимуровцы рисовали красные звездочки:", options: ["где жили пожилые люди", "где кто-то уходил в Красную Армию", "где жил военный человек"], correct: 1 },
+                { question: "На каком музыкальном инструменте играла Ольга:", options: ["баян", "аккордеон", "гитара"], correct: 1 },
+                { question: "Какую профессию хотела получить Ольга:", options: ["инженер", "музыкант", "доктор"], correct: 2 },
+                { question: "Какое воинское звание было у отца Жени:", options: ["подполковник", "полковник", "генерал"], correct: 1 },
+                { question: "Как тимуровцы наказали компанию Квакина:", options: ["отвели в милицию", "закрыли в пустой будке на базарной площади", "заставили съесть все ворованные яблоки"], correct: 1 },
+                { question: "За что тимуровцы наказали компанию Квакина:", options: ["за кражу козы", "за воровство яблок из чужих садов", "за угрозу Тимуру"], correct: 1 }
+            ],
+            "Детство": [
+                { question: "Произведение «Детство» Л.Н. Толстого это:", options: ["рассказ", "баллада", "повесть"], correct: 2 },
+                { question: "В какую игру играли дети в палисаднике?", options: ["в разбойники", "в горелки", "в жмурки"], correct: 0 },
+                { question: "Какой частью тела Серёжа ударился о дерево?", options: ["коленом", "плечом", "локтем"], correct: 0 },
+                { question: "Какой поступок Серёжи поразил рассказчика?", options: ["Серёжа не показал виду, что ему очень больно", "Серёжа уступил роль разбойника рассказчику", "Серёжа ударил рассказчика"], correct: 0 },
+                { question: "Кто из детей был сыном бедного иностранца?", options: ["Иленька Грап", "старший Ивин", "сестра рассказчика"], correct: 0 },
+                { question: "Чем стали заниматься мальчики после игры в разбойники?", options: ["играть в прятки", "выполнять разные гимнастические штуки", "читать книгу"], correct: 1 },
+                { question: "Какой гимнастический трюк мальчики потребовали выполнить Иленьку?", options: ["через всю комнату перекатиться колесом", "стать на голову", "перепрыгнуть через 3 стула"], correct: 1 },
+                { question: "Кто лежал на полу и плакал?", options: ["старший Ивин", "Серёжа", "Иленька"], correct: 2 },
+                { question: "Дайте характеристику героям. 1 Серёжа, 2 Иленька Грап (соотнесите)", options: ["1 - А,В,Д; 2 - Б,Г,Е", "1 - Б,Г,Е; 2 - А,В,Д", "1 - А,Б,В; 2 - Г,Д,Е"], correct: 0 },
+                { question: "Как охарактеризовал свой поступок с Иленькой рассказчик?", options: ["опрометчивый", "бесчестный", "жестокий"], correct: 1 },
+                { question: "Как Вы понимаете выражение недостойная любовь?", options: ["когда любишь достойного человека", "когда любишь человека, который не отвечает тебе взаимностью", "когда любишь недостойного человека"], correct: 2 },
+                { question: "Какую главную мысль хотел довести до нас автор?", options: ["надо быть сильным, ловким, не плакать, когда больно", "нельзя обижать слабых, нужно всегда иметь своё мнение и уметь выступить в нужный момент против несправедливости", "надо быть хитрым, уметь приспосабливаться к сложившимся обстоятельствам"], correct: 1 }
+            ],
+            "Муму": [
+                { question: "В каком городе происходит действие рассказа 'Муму'?", options: ["Петербург", "Москва", "Смоленск", "Псков"], correct: 1 },
+                { question: "К какому сословию принадлежит Герасим?", options: ["дворяне", "купцы", "мещане", "крестьяне"], correct: 3 },
+                { question: "Как зовут одну из приживалок барыни?", options: ["Любовь Любимовна", "Устинья Федоровна", "Ольга", "Татьяна"], correct: 0 },
+                { question: "Как Герасим встретил Муму?", options: ["Он нашел ее в заброшенном сарае", "Он спас ее из реки", "Он купил ее на базаре", "Он нашел Муму в лесу"], correct: 1 },
+                { question: "Кем служит Татьяна?", options: ["кухаркой", "кастеляншей", "прачкой", "гувернанткой"], correct: 2 },
+                { question: "Какое блюдо Герасим заказывает для Муму в трактире?", options: ["щи с мясом", "борщ с салом", "уху", "котлету"], correct: 0 },
+                { question: "Где Герасим простился с Муму?", options: ["в озере", "в пруду", "в реке Фонтанке", "в Москве-реке"], correct: 3 },
+                { question: "Кто из героев рассказа дает собаке кличку 'Муму'?", options: ["Барыня", "Барин", "Герасим", "Гаврило"], correct: 2 },
+                { question: "Где Герасим прячет Муму, чтобы ее не увидели?", options: ["в сарае", "в каморке", "в погребе", "в бочке"], correct: 1 },
+                { question: "Как зовут пьяницу-башмачника в рассказе 'Муму'?", options: ["Капитон", "Тихон", "Миколка", "Осип"], correct: 0 },
+                { question: "Как зовут дворецкого в рассказе 'Муму'?", options: ["Кирилла", "Гаврило", "Данила", "Герасим"], correct: 1 },
+                { question: "Когда Герасим впервые увидел Муму, ее возраст:", options: ["2 недели", "3 недели", "4 недели", "6 недель"], correct: 1 },
+                { question: "К какой породе принадлежит Муму?", options: ["'английская порода'", "'шотландская порода'", "'испанская порода'", "'немецкая порода'"], correct: 2 },
+                { question: "За кого выходит замуж Татьяна?", options: ["за Капитона", "за Герасима", "за Гаврилу", "за Степана"], correct: 0 },
+                { question: "Что Герасим дарит Татьяне, когда она уезжает из города?", options: ["варежки", "шляпку", "платок", "шаль"], correct: 2 },
+                { question: "Какого цвета шерсть у Муму?", options: ["белая с коричневыми пятнами", "белая с черными пятнами", "черная", "коричневая"], correct: 1 },
+                { question: "Что делает Герасим после того, как простился с Муму?", options: ["Он сидит в каморке несколько дней", "Он уезжает в Сибирь", "Он уходит пешком в деревню", "Он идет колоть дрова"], correct: 2 },
+                { question: "На какое животное похож Герасим, по словам одного из героев?", options: ["на слона", "на медведя", "на волка", "на обезьяну"], correct: 1 },
+                { question: "Сколько лет Татьяне в рассказе 'Муму'?", options: ["18 лет", "20 лет", "25 лет", "28 лет"], correct: 3 },
+                { question: "Какой рост у Герасима?", options: ["пять вершков", "десять вершков", "двенадцать вершков", "двадцать вершков"], correct: 2 }
+            ],
+            "Белые ночи": [
+                { question: "В каком году была опубликована повесть 'Белые ночи'?", options: ["1808", "1820", "1848", "1890"], correct: 2 },
+                { question: "Сколько лет главной героине повести Настеньке?", options: ["13 лет", "17 лет", "20 лет", "24 года"], correct: 1 },
+                { question: "На какую оперу приглашает Настеньку ее возлюбленный 'жилец'?", options: ["Травиата", "Севильский цирюльник", "Волшебная флейта", "Аида"], correct: 1 },
+                { question: "Сколько лет главному герою повести Мечтателю?", options: ["14 лет", "17 лет", "20 лет", "26 лет"], correct: 3 },
+                { question: "Сколько лет Настенька ждет своего любимого 'жильца' из Москвы?", options: ["1 год", "3 года", "5 лет", "7 лет"], correct: 0 },
+                { question: "Сколько лет Мечтатель уже живет в Петербурге?", options: ["8 лет", "15 лет", "20 лет", "23 года"], correct: 0 },
+                { question: "Кем по роду занятий является Мечтатель?", options: ["Крестьянин", "Студент", "Учитель", "Служащий"], correct: 3 },
+                { question: "Как зовут служанку Мечтателя?", options: ["Фекла", "Матрена", "Анисья", "Вера"], correct: 1 },
+                { question: "В какой город уезжает работать любимый 'жилец' Настеньки?", options: ["Псков", "Смоленск", "Москва", "Киев"], correct: 2 },
+                { question: "Сколько раз на протяжении повести встречаются Настенька и Мечтатель?", options: ["1 раз", "2 раза", "3 раза", "4 раза"], correct: 3 },
+                { question: "О чем Настенька просит Мечтателя?", options: ["не влюбляться в нее", "не обижать ее", "не ругаться", "не дарить подарки"], correct: 0 },
+                { question: "С кем живет Настенька?", options: ["с теткой", "с бабушкой", "с матерью", "с сестрой"], correct: 1 },
+                { question: "В какое время года происходит действие романа?", options: ["лето", "осень", "весна", "зима"], correct: 0 }
+            ],
+            "Ревизор": [
+                { question: "Гоголя звали", options: ["Василий Николаевич", "Алексей Николаевич", "Николай Васильевич", "Николай Алексеевич"], correct: 2 },
+                { question: "Какой эпиграф предпослан комедии Н.В.Гоголя 'Ревизор'?", options: ["«На зеркало неча пенять, коль рожа крива»", "«Береги честь смолоду»", "«И жить торопится, и чувствовать спешит»", "«Стрелялись мы»"], correct: 0 },
+                { question: "Кто не является персонажем комедии 'Ревизор'?", options: ["Шпекин", "Гибнер", "Чичиков", "Земляника"], correct: 2 },
+                { question: "Кто из действующих лиц комедии Н.В.Гоголя 'Ревизор' на протяжении всей пьесы не произносит ни одного слова?", options: ["жена городничего", "слесарша Пошлепкина", "смотритель училищ", "лекарь Гибнер"], correct: 3 },
+                { question: "В каком эпизоде происходит развязка конфликта комедии Н.В.Гоголя 'Ревизор'?", options: ["чтение письма", "нет развязки", "две развязки: разоблачение Хлестакова и приезд настоящего ревизора", "отъезд Хлестакова"], correct: 2 },
+                { question: "Кому в комедии принадлежит высказывание: 'Оно, конечно, Александр Македонский герой, но зачем же стулья ломать'?", options: ["Ляпкину-Тяпкину", "Городничему", "Добчинскому", "Землянике"], correct: 1 },
+                { question: "В чем заключается своеобразие комедии Н.В.Гоголя 'Ревизор'?", options: ["отсутствие конфликта", "трагическая развязка", "немая сцена", "отсутствует любовная интрига"], correct: 2 },
+                { question: "Как звали дочь городничего?", options: ["Марья Антоновна", "Татьяна Ивановна", "Анна Андреевна", "Людмила Федоровна"], correct: 0 },
+                { question: "Действие комедии Н.В.Гоголя 'Ревизор' происходит", options: ["в Москве", "в Тульской губернии", "в уездном городе", "в Петербурге"], correct: 2 },
+                { question: "О ком говорится: «…оба низенькие, коротенькие, очень любопытные; чрезвычайно похожи друг на друга; оба с небольшими брюшками; оба говорят скороговоркою и чрезвычайно много помогают жестами и руками»?", options: ["о Ляпкине-Тяпкине и Землянике", "о Захаре и Осипе", "о городничем и Хлестакове", "о Бобчинском и Добчинском"], correct: 3 },
+                { question: "Кто сказал: «На столе, например, арбуз - в семьсот рублей арбуз. Суп в кастрюльке прямо на пароходе приехал из Парижа; откроют крышку - пар, которому подобного нельзя отыскать в природе. Я всякий день на балах…»?", options: ["Ляпкин-Тяпкин", "Городничий", "Хлестаков", "Земляника"], correct: 2 },
+                { question: "О каком персонаже идет речь: «…уже постаревший на службе и очень неглупый по-своему человек. Хотя и взяточник, но ведет себя очень солидно; довольно серьезен; несколько даже резонер; говорит ни громко, ни тихо, ни много, ни мало. Его каждое слово значительно. Черты лица его грубы и жестки, как у всякого начавшего службу с низших чинов»?", options: ["городничий", "судья", "смотритель богоугодных заведений", "почтмейстер"], correct: 0 },
+                { question: "О каком персонаже идет речь: «Молодой человек лет двадцати трех, тоненький, худенький; несколько приглуповат и, как говорят, без царя в голове,- один из тех людей, которых в канцеляриях называют пустейшими»?", options: ["Ляпкин-Тяпкин", "Городничий", "Хлестаков", "Земляника"], correct: 2 },
+                { question: "Хлестаков был в чине", options: ["коллежского регистратора", "канцлера", "коллежского асессора", "статского советника"], correct: 0 },
+                { question: "Какие черты характерны чиновникам – персонажам комедии?", options: ["взяточничество", "халатность", "добродушие", "гостеприимство", "страх перед начальством", "честность"], correct: [0,1,4] },
+                { question: "Гоголь родился", options: ["в Петербурге", "в Москве", "в Орловской губернии", "на Украине"], correct: 3 },
+                { question: "Каково происхождение сюжета «Ревизора»?", options: ["придумал сам Гоголь", "подсказал Пушкин", "вычитал в газете", "взят из других источников"], correct: 1 },
+                { question: "Кто является персонажем «Ревизора»?", options: ["Коробочка", "Башмачкин", "Бульба", "Шпекин"], correct: 3 },
+                { question: "Есть ли в комедии положительный герой?", options: ["нет, ни один персонаж не может быть назван положительным", "Мария Антоновна", "унтер-офицерша", "да, это разоблачительный смех самого Гоголя"], correct: 3 },
+                { question: "Определите завязку в пьесе «Ревизор»", options: ["монолог Осипа 2 действие, 1 явление", "всё 1 действие", "1 явление, 1 действие", "встреча Городничего и Хлестакова"], correct: 2 },
+                { question: "О ком из героев пьесы сказал Городничий: «Я раз слушал его: ну покамест говорил об ассириянах и вавилонянах - еще ничего, а как добрался до Александра Македонского, то я не могу вам сказать, что с ним сделалось. Я думал, что пожар, ей-богу! Сбежал с кафедры и что есть силы хвать стулом об пол»?", options: ["о Хлестакове", "об учителе по истории", "об учителе словесности", "о судье"], correct: 1 },
+                { question: "Произведение «Ревизор» по жанру", options: ["роман", "комедия", "трагедия", "драма"], correct: 1 },
+                { question: "Как звали Хлестакова", options: ["Иван Александрович", "Лука Лукич", "Амос Федорович", "Антон Антонович"], correct: 0 },
+                { question: "Хлестаковщина - это", options: ["история дружбы Антона Антоновича Сквозник-Дмухановского и Хлестакова", "история взаимоотношений Хлестакова с крепостными", "история любви Хлестакова и Марии Антоновны", "ложь, в самом человеке сидящая, когда он сам не понимает, что лжет"], correct: 3 },
+                { question: "Кто сказал: «Да если спросят, отчего не выстроена церковь при богоугодном заведении, на которую год назад была ассигнована сумма, то не позабыть сказать, что начала строиться, но сгорела. Я об этом и рапорт представлял. А то, пожалуй, кто-нибудь, позабывшись, сдуру скажет, что она и не начиналась»?", options: ["Антон Антонович", "судья", "смотритель богоугодных заведений", "почтмейстер"], correct: 0 },
+                { question: "О ком идёт речь: «Он! И денег не платит, и не едет. Кому же быть, как не ему? И подорожная прописана в Саратов»?", options: ["о судье", "о Хлестакове", "о Тряпичкине", "о докторе Гибнере"], correct: 1 },
+                { question: "Кто сказал: «Ведь почему хочется быть генералом? – потому что, случится, поедешь куда-нибудь – фельдъегеря и адъютанты поскачут везде вперёд: «Лошадей!»?", options: ["Хлестаков", "Городничий", "Добчинский", "Бобчинский"], correct: 1 },
+                { question: "О ком идёт речь: «… человек, прочитавший пять или шесть книг, и потому несколько вольнодумен. Охотник большой на догадки, и потому каждому слову своему даёт вес»?", options: ["городничий", "судья", "смотритель богоугодных заведений", "почтмейстер"], correct: 1 },
+                { question: "Слугу Хлестакова звали", options: ["Захар", "Степан", "Осип", "этот персонаж без имени, просто - слуга"], correct: 2 },
+                { question: "Укажите причины, по которым чиновники принимают Хлестакова за ревизора:", options: ["по недоразумению", "рассказы Хлестакова", "известие о приезде ревизора", "страх", "он сам представился таковым", "больше никого не было"], correct: [2,3] }
+            ],
+            "Маленький принц": [
+                { question: "Где пилот знакомится с Маленьким принцем?", options: ["На Луне", "В Сахаре", "Во Франции"], correct: 1 },
+                { question: "Как называлась родная планета Маленького принца?", options: ["Астероид Б-612", "Комета Р-452", "Звезда П-348"], correct: 0 },
+                { question: "Какое животное нарисовал лётчик Маленькому принцу?", options: ["Щенка", "Лисенка", "Барашка"], correct: 2 },
+                { question: "Кем хотел назначить король Маленького принца?", options: ["Принцем", "Министром", "Генералом"], correct: 1 },
+                { question: "Сколько длился день на планете фонарщика?", options: ["Двенадцать часов", "Один год", "Одну минуту"], correct: 2 },
+                { question: "Сколько королей проживало на седьмой планете, которую посетил Маленький принц?", options: ["Один", "Одиннадцать", "Сто одиннадцать"], correct: 0 },
+                { question: "По кому скучал Маленький принц, улетев со своей планеты?", options: ["По цветку", "По баобабам", "По вулканам"], correct: 0 },
+                { question: "Какому герою сказки принадлежат слова: «Ты навсегда в ответе за всех, кого приручил»?", options: ["Маленький принц", "Змея", "Лис"], correct: 2 },
+                { question: "Кто посоветовал Маленькому принцу посетить Землю?", options: ["Лётчик", "Географ", "Фонарщик"], correct: 1 },
+                { question: "Сколько пробыл Маленький принц на Земле?", options: ["Неделю", "Месяц", "Год"], correct: 2 }
+            ],
+            "Обломов": [
+                { question: "Гончарова звали", options: ["Иван Алексеевич", "Алексей Иванович", "Александр Иванович", "Иван Александрович"], correct: 3 },
+                { question: "Гончаров", options: ["совершил кругосветное путешествие на фрегате «Паллада»", "участвовал в обороне Севастополя", "совершил путешествие на остров Сахалин", "был сослан на Кавказ в действующую армию"], correct: 0 },
+                { question: "Гончаров учился", options: ["в Царскосельском Лицее", "в Нежинской гимназии", "в Московском университете", "в Симбирском университете"], correct: 2 },
+                { question: "Произведение «Обломов»", options: ["роман", "рассказ", "поэма", "повесть"], correct: 0 },
+                { question: "Какое произведение не принадлежит Гончарову:", options: ["«Обыкновенная история»", "«Невский проспект»", "«Обломов»", "«Обрыв»"], correct: 1 },
+                { question: "Роман «Обломов» был впервые напечатан в", options: ["1852", "1858", "1860", "1861"], correct: 1 },
+                { question: "Глава «Сон Обломова» впервые была напечатана", options: ["в журнале «Современник»", "в «Отечественных записках»", "в журнале «Вестник Европы»", "в «Литературном сборнике с иллюстрациями»"], correct: 3 },
+                { question: "Определите экспозицию романа «Обломов»", options: ["первые шесть глав", "первые три главы", "первые две главы", "вся первая часть"], correct: 3 },
+                { question: "К какому литературному направлению следует отнести роман «Обломов»", options: ["классицизм", "сентиментализм", "реализм", "романтизм"], correct: 2 },
+                { question: "Действие романа «Обломов» происходит", options: ["в Москве", "в Тульской Губернии", "в Орловской губернии", "в Петербурге"], correct: 3 },
+                { question: "Как звали лучшего друга Ильи Ильича Обломова", options: ["Андрей Штольц", "Владимир Ленский", "Пьер Безухов", "Акакий Башмачкин"], correct: 0 },
+                { question: "Определите сюжетную основу романа «Обломов»", options: ["история любви Обломова и Агафьи Пшеницыной", "история взаимоотношений помещика Обломова с крепостными", "история любви Ильи Обломова и Ольги Ильинской", "описание дружеских отношений Обломова и Штольца"], correct: 2 },
+                { question: "Как звали сына Ильи Ильича Обломова", options: ["Андрей", "Иван", "Илья", "Павел"], correct: 0 },
+                { question: "Кто из героев романа наиболее приближен к авторскому идеалу", options: ["Ольга Ильинская", "Обломов", "Штольц", "Агафья Пшеницына"], correct: 0 },
+                { question: "Укажите возраст Обломова в начале романа", options: ["25-26", "32-33", "36-37", "40-45"], correct: 1 },
+                { question: "Образы Обломова и Штольца вводятся в роман по принципу", options: ["взаимного исключения", "сравнения", "дополнения", "антитезы"], correct: 3 },
+                { question: "К какому типу литературных героев можно отнести И. Обломова", options: ["«лишний человек»", "«маленький человек»", "герой-любовник", "герой-резонер"], correct: 0 },
+                { question: "О каком персонаже идет речь? «… не старался изменить не только данного ему богом образа, но и своего костюма... провожая покойных господ...»", options: ["Алексеев", "Тарантьев", "Захар", "Волков"], correct: 2 },
+                { question: "Кто сказал: «А был не глупее других, душа чиста и ясна, как стекло; благороден, нежен, и - пропал! Причина... какая причина! Обломовщина!»", options: ["Штольц", "Ольга Ильинская", "Алексеев", "Захар"], correct: 0 },
+                { question: "Эта женщина «была в зените своей жизни; она жила и чувствовала, что жила полно... она только молила бога, чтоб он продлил веку Илье Ильичу...»", options: ["Ольга Ильинская", "Агафья Пшеницына", "тетка Ольги", "мать Ильи Обломова"], correct: 1 }
+            ],
+            "Герой нашего времени": [
+                { question: "Роман «Герой нашего времени» относится к", options: ["модернизму", "классицизму", "романтизму", "сентиментализму"], correct: 2 },
+                { question: "Идея романа «Герой нашего времени»", options: ["Жизнь – это труд, поиск смыслов и испытаний", "Осуждение типической личности дворянского круга", "Изображение социально-типической личности после поражения декабристов, анализ психологии", "истинный патриотизм простого русского народа"], correct: 2 },
+                { question: "о ком эти слова: «ни в чем не видит для себя закона, кроме самого себя»?", options: ["об Азамате", "о Грушницком", "о Печорине", "о докторе Вернере"], correct: 2 },
+                { question: "В чём заключается трагедия Печорина?", options: ["В неудовлетворенности окружающей действительностью и индивидуализмом", "в безответной любви к Мери", "в том, что его отстранили от службы", "он сочувствует Грушницкому"], correct: 0 },
+                { question: "Найдите соответствия (1 - Максим Максимыч, 2 - Грушницкий, 3 - доктор Вернер, 4 - Азамат):", options: ["1-Б,2-В,3-Г,4-А", "1-В,2-Б,3-А,4-Г", "1-Г,2-А,3-В,4-Б"], correct: 0 },
+                { question: "О ком из героев рассказал Максим Максимыч: «И точно, она была хороша: высокая, тоненькая, глаза черные, как у горной серны...»", options: ["княжна Мери", "Вера", "Бэла", "Ундина"], correct: 2 },
+                { question: "Восстановите хронологическую последовательность событий романа: А) «Бэла», Б) «Тамань», В) «Максим Максимыч», Г) «Фаталист», Д) «Княжна Мери»", options: ["1-Б,2-Д,3-А,4-Г,5-В", "1-А,2-Б,3-В,4-Г,5-Д", "1-В,2-Г,3-Д,4-А,5-Б"], correct: 0 },
+                { question: "Чьё это описание: «...Был человек замечательный... скептик и материалист... поэт на деле... Он был мал ростом, и худ, и слаб, как ребенок.... Его маленькие черные глаза, всегда беспокойные...»", options: ["Печорин", "Казбич", "Грушницкий", "Доктор Вернер"], correct: 3 },
+                { question: "Действие романа происходит", options: ["В Петербурге", "в Москве", "на Кавказе", "на Урале"], correct: 2 },
+                { question: "События, упомянутые в повести «Бэла» происходят", options: ["в Крыму", "на Кавказе", "в Персии", "в Петербурге"], correct: 1 },
+                { question: "«На нём был офицерский сюртук без эполет и черкесская мохнатая шапка. Он казался лет пятидесяти...» - о ком эти строки?", options: ["Казбич", "Грушницкий", "Максим Максимыч", "доктор Вернер"], correct: 2 },
+                { question: "«Славное место эта долина! ... тянется серебряною нитью и сверкает, как змея своею чешуею». – назовите литературный приём", options: ["интерьер", "портрет", "деталь", "пейзаж"], correct: 3 },
+                { question: "Кто из героев мечтал заполучить Карагёза?", options: ["Печорин", "Грушницкий", "Азамат", "Бэла"], correct: 2 },
+                { question: "Где во второй раз встретились Печорин и Максим Максимыч?", options: ["в Пятигорске", "во Владикавказе", "в Москве", "в Петербурге"], correct: 1 },
+                { question: "Сколько времени прошло после первой встречи Печорина и Максим Максимыча?", options: ["один месяц", "пять лет", "полгода", "10 лет"], correct: 1 },
+                { question: "Что хотел вернуть Печорину Максим Максимыч?", options: ["саблю", "ружьё", "перчатки", "дневники"], correct: 3 },
+                { question: "Куда направлялся Печорин, когда они встретились в последний раз с Максим Максимычем?", options: ["в Москву", "в Пятигорск", "в Персию", "в Петербург"], correct: 2 },
+                { question: "Почему Печорин не пришёл на обед к Максим Максимычу?", options: ["Печорин был не один", "Печорин не хотел есть", "Печорин не хотел вспоминать о Бэле", "Максим Максимыч его не пригласил"], correct: 2 },
+                { question: "Тамань – это", options: ["приморский город", "деревня на Кавказе", "крепость на Кавказе", "минеральный источник"], correct: 0 },
+                { question: "В каком отрывке описана девушка-ундина?", options: ["А", "Б", "В", "Г"], correct: 1 }
+            ],
+            "Евгений Онегин": [
+                { question: "Где родился и жил Евгений Онегин?", options: ["в Москве", "в Петербурге", "в Самаре", "в Екатеринбурге"], correct: 1 },
+                { question: "На каком языке главный герой «мог изъясняться и писал»?", options: ["латинском", "немецком", "французском", "английском"], correct: 2 },
+                { question: "Укажите, о ком идет речь: «...она, Одной ногой касаясь пола, Другою медленно кружит...»", options: ["Истомина", "Павлова", "Карсавина", "Данилова"], correct: 0 },
+                { question: "Сколько времени проводил Онегин у зеркала перед выходом в свет?", options: ["20 минут", "1 час", "3 часа", "4 часа"], correct: 2 },
+                { question: "Чем в своей деревне заменил барщину Онегин?", options: ["оброком", "податью", "налогом", "денежными сборами"], correct: 0 },
+                { question: "Укажите, о ком идет речь: «Красавец, в полном цвете лет, Поклонник Канта и поэт...»", options: ["об Онегине", "о Ленском", "о Зарецком", "о Ларине"], correct: 1 },
+                { question: "Узнайте героя по описанию: «Всегда скромна, всегда послушна...»", options: ["Ольга Ларина", "Татьяна Ларина", "мать Ларина", "няня Татьяны"], correct: 0 },
+                { question: "Узнайте героя по описанию: «Дика, печальна, молчалива...»", options: ["Ольга Ларина", "Татьяна Ларина", "мать Ларина", "няня Татьяны"], correct: 1 },
+                { question: "Укажите, о ком идёт речь: «...был добрый малый, В прошедшем веке запоздалый...»", options: ["отец Ларин", "Зарецкий", "отец Ленского", "дядя Онегина"], correct: 0 },
+                { question: "Укажите, о ком идёт речь: «Она езжала по работам, Солила на зиму грибы...»", options: ["мать Ларина", "Ольга Ларина", "Татьяна Ларина", "мать Онегина"], correct: 0 },
+                { question: "Укажите отчество сестёр Лариных.", options: ["Александровна", "Алексеевна", "Сергеевна", "Дмитриевна"], correct: 3 },
+                { question: "Как сложилась судьба Ольги Лариной после смерти Ленского?", options: ["Она продолжала любить Владимира", "Она вышла замуж за улана", "Ольга дала согласие на брак с соседом-помещиком", "Героиня посвятила свою жизнь Богу"], correct: 1 },
+                { question: "На каком языке было написано письмо Татьяны?", options: ["на русском", "на французском", "на немецком", "на латыни"], correct: 1 },
+                { question: "Укажите, чьи это слова: «Недели две ходила сваха К моей родне...»", options: ["матери Лариной", "Ольги Лариной", "Филипповны, няни Татьяны", "Татьяны Лариной"], correct: 2 },
+                { question: "Что лежало под подушкой у Татьяны Лариной во время гадания?", options: ["гребешок", "книга", "письмо", "зеркало"], correct: 3 },
+                { question: "Какой титул имел муж Татьяны Лариной?", options: ["граф", "князь", "барон", "виконт"], correct: 1 },
+                { question: "Чем закончилось последнее объяснение Онегина с Татьяной?", options: ["Героиня выгнала Онегина из своего дома", "Татьяна сказала, что уже не любит Онегина", "Татьяна призналась, что до сих пор любит, но не может нарушить клятву", "Онегин рассказал о своих чувствах мужу"], correct: 2 },
+                { question: "Куда отправился Евгений Онегин после последней встречи с Татьяной Лариной?", options: ["на воды лечиться", "на службу на Кавказ", "в свою деревню", "об этом в тексте не говорится"], correct: 2 },
+                { question: "Назовите жанр произведения «Евгений Онегин»:", options: ["трагедия", "комедия", "роман в стихах", "повесть в стихах"], correct: 2 },
+                { question: "С кем А.С. Пушкин сравнивает Евгения Онегина, говоря о его манере одеваться?", options: ["с В.А. Жуковским", "с В.А. Кавериным", "с К.Н. Батюшковым", "с П.Я. Чаадаевым"], correct: 1 },
+                { question: "В какой главе главный герой странствует по России?", options: ["в главе I", "в главе V", "в главе VII", "в главе VIII"], correct: 3 },
+                { question: "Где произошла последняя встреча Онегина с Татьяной?", options: ["на балу", "в доме Татьяны", "в имении Лариных", "в имении Онегина"], correct: 1 },
+                { question: "Какое имя не встречается в произведении «Евгений Онегин»?", options: ["Ольга", "Татьяна", "Владимир", "Лиза"], correct: 3 },
+                { question: "Кем является Евгений Онегин для Автора?", options: ["врагом", "другом", "соперником", "братом"], correct: 1 },
+                { question: "В конце романа Татьяна Ларина вышла замуж за:", options: ["купца", "генерала", "учёного"], correct: 1 },
+                { question: "На именинах Татьяны с кем танцевал Онегин:", options: ["с Татьяной", "с мамой Татьяны", "с Ольгой"], correct: 2 },
+                { question: "Назовите имя отца Татьяны:", options: ["Дмитрий", "Иван", "Андрей"], correct: 0 },
+                { question: "Где произносит свою исповедь Онегин Татьяне:", options: ["на балу у Лариных", "у Татьяны в комнате", "в саду Лариных"], correct: 2 },
+                { question: "Назовите имя секунданта у Ленского:", options: ["Подгорский", "Зарецкий", "Озеров"], correct: 1 },
+                { question: "Назовите имя московской тётки Татьяны:", options: ["княжна Мария", "княжна Алина", "княжна Софья"], correct: 1 },
+                { question: "Какой водой в доме Лариных угощали Онегина:", options: ["клубничной", "малиновой", "брусничной"], correct: 1 },
+                { question: "Ленский погиб на дуэли в возрасте:", options: ["20 лет", "18 лет", "17 лет"], correct: 1 },
+                { question: "На ярмарку невест в какой город приехала Татьяна:", options: ["Москва", "Париж", "Петербург"], correct: 0 }
+            ],
+            "Бесы": [
+                { question: "Как звали главного демонического героя романа «Бесы»?", options: ["Ставрогин", "Кириллов", "Шатов", "Верховенский"], correct: 0 },
+                { question: "Кто из героев покончил с собой из-за идеи?", options: ["Кириллов", "Ставрогин", "Липутин", "Толга"], correct: 0 },
+                { question: "Кто является организатором революционного кружка в романе?", options: ["Пётр Верховенский", "Николай Ставрогин", "Шигалёв", "Кармазинов"], correct: 0 },
+                { question: "Какой эпиграф предпослан роману «Бесы»?", options: ["из Евангелия о бесах, вошедших в свиней", "из Пушкина", "из Байрона", "из Шекспира"], correct: 0 }
+            ],
+            "Горе от ума": [
+                { question: "Как зовут возлюбленного Софии, с которым она тайно встречается по ночам?", options: ["Скалозуб", "Чацкий", "Молчалин", "Репетилов"], correct: 2 },
+                { question: "Кто из героев дружил с отцом Чацкого?", options: ["Скалозуб", "Фамусов", "Молчалин", "Горич"], correct: 1 },
+                { question: "Что требует Чацкий в финале 'Горе от ума'?", options: ["сани", "коня", "карету", "бричку"], correct: 2 },
+                { question: "Кто пустил слух о сумасшествии Чацкого?", options: ["Молчалин", "София", "Фамусов", "Скалозуб"], correct: 1 },
+                { question: "Как зовут Чацкого?", options: ["Александр Андреевич", "Александр Сергеевич", "Александр Иванович", "Александр Петрович"], correct: 0 },
+                { question: "Фамусов называет Чацкого опасным человеком, потому что:", options: ["Чацкий хочет украсть Софью", "Чацкий - сплетник", "Чацкий - вольнодумец", "Чацкий - шулер"], correct: 2 },
+                { question: "В кого на самом деле влюблен Молчалин?", options: ["в Софию", "в Хлестову", "в Наталью Дмитриевну", "в Лизу"], correct: 3 },
+                { question: "В каком городе происходит действие комедии 'Горе от ума'?", options: ["Москва", "Санкт-Петербург", "город N", "Павловск"], correct: 0 },
+                { question: "Сколько лет Чацкий не был в Москве?", options: ["2 года", "3 года", "4 года", "5 лет"], correct: 1 },
+                { question: "Кто из героев носит звание полковника?", options: ["Молчалин", "Фамусов", "Репетилов", "Скалозуб"], correct: 3 },
+                { question: "Как зовут секретаря Фамусова?", options: ["Репетилов", "Молчалин", "Скалозуб", "Горич"], correct: 1 },
+                { question: "Членом какого клуба является Фамусов?", options: ["Английского", "Американского", "Французского", "Итальянского"], correct: 0 },
+                { question: "К какому сословию принадлежит семья Фамусовых?", options: ["мещане", "купцы", "дворяне", "духовенство"], correct: 2 },
+                { question: "Где и кем служит Фамусов?", options: ["генералом в полку", "управляющим в казенном месте", "придворным врачом", "помощником министра"], correct: 1 },
+                { question: "Как зовут слугу Фамусова, который ходит с разодранным локтем?", options: ["Филька", "Фомка", "Петрушка", "Павлушка"], correct: 2 },
+                { question: "Сколько лет Софье Фамусовой?", options: ["17 лет", "18 лет", "19 лет", "20 лет"], correct: 0 },
+                { question: "Из скольких действий состоит комедия 'Горе от ума'?", options: ["2 действия", "3 действия", "4 действия", "5 действий"], correct: 2 },
+                { question: "Молчалин ушиб руку, когда упал:", options: ["с лестницы", "с лошади", "с лавочки", "с крыльца"], correct: 1 },
+                { question: "Как зовут глухого князя в комедии 'Горе от ума'?", options: ["Слабоуховский", "Кривоуховский", "Безуховский", "Тугоуховский"], correct: 3 },
+                { question: "За кого Фамусов хочет выдать замуж Софью?", options: ["за Чацкого", "за Репетилова", "за Скалозуба", "за Молчалина"], correct: 2 }
+            ],
+            "Собачье сердце": [
+                { question: "Какой колбасой профессор Преображенский угощает Шарика при первой встрече?", options: ["Докторской", "Краковской", "Ливерной", "Любительской"], correct: 1 },
+                { question: "В каком году происходят события повести?", options: ["1804", "1864", "1924", "1984"], correct: 2 },
+                { question: "Какую часть человеческого мозга пересаживают псу Шарику?", options: ["Мозжечок", "Мозолистое тело", "Зрительный нерв", "Гипофиз"], correct: 3 },
+                { question: "Сколько лет профессору Преображенскому?", options: ["70 лет", "60 лет", "50 лет", "40 лет"], correct: 1 },
+                { question: "Какую оперу едет слушать в театр профессор Преображенский?", options: ["Аида", "Иоланта", "Травиата", "Мадам Батерфляй"], correct: 0 },
+                { question: "На какой улице находится дом профессора Преображенского?", options: ["Тверская", "Пречистенка", "Остоженка", "Лубянка"], correct: 1 },
+                { question: "Кем устраивается на работу гражданин Шариков?", options: ["Машинистом метро", "Мясником на рынке", "Охотником за бездомными животными", "Санитаром в больнице"], correct: 2 },
+                { question: "Назовите имя и отчество гражданина Шарикова:", options: ["Регистрат Регистратович", "Полиглот Полиглотович", "Комиссар Комиссарович", "Полиграф Полиграфович"], correct: 3 },
+                { question: "На ком собирается жениться гражданин Шариков?", options: ["На Зине", "На машинистке", "На актрисе", "На дочери профессора"], correct: 1 },
+                { question: "В какое время года происходит действие повести?", options: ["Лето", "Осень", "Зима", "Весна"], correct: 2 },
+                { question: "Чучело какого животного не нравится Шарику в кабинете профессора?", options: ["Совы", "Медведя", "Орла", "Попугая"], correct: 0 },
+                { question: "Какие ковры постелены в квартире профессора Преображенского?", options: ["Турецкие", "Персидские", "Узбекские", "Итальянские"], correct: 1 },
+                { question: "Кто из героев произносит следующую фразу: '...не говорите за обедом о большевизме и о медицине...'?", options: ["Профессор Преображенский", "Доктор Борменталь", "Швондер", "Шариков"], correct: 0 },
+                { question: "Как зовут доктора Борменталя?", options: ["Иван Васильевич", "Иван Арнольдович", "Филипп Филиппович", "Федор Иванович"], correct: 1 },
+                { question: "Сколько комнат в квартире профессора Преображенского?", options: ["4 комнаты", "5 комнат", "6 комнат", "7 комнат"], correct: 3 },
+                { question: "Кто из героев дает Шарикову переписку Энгельса?", options: ["Швондер", "Доктор Борменталь", "Зина", "Дарья Петровна"], correct: 0 },
+                { question: "Кто из героев является 'европейским светилом науки'?", options: ["Борменталь", "Саблин", "Преображенский", "Швондер"], correct: 2 },
+                { question: "Кто из героев носит 'ядовито-небесного цвета галстук' и 'лаковые штиблеты с белыми гетрами'?", options: ["Профессор Преображенский", "Доктор Борменталь", "Швондер", "Шариков"], correct: 3 },
+                { question: "Кто помогает Шарикову устроиться на работу?", options: ["Профессор Преображенский", "Швондер", "Зина", "Федор"], correct: 1 },
+                { question: "Кто из героев произносит фразу: '...В сущности ведь я так одинок...'?", options: ["Доктор Борменталь", "Профессор Преображенский", "Шариков", "Швондер"], correct: 1 }
+            ]
+        };
+
+        let currentTestName = "Капитанская дочка";
+        function buildTestSelector() {
+            const container = document.getElementById('testSelector');
+            container.innerHTML = '';
+            for (let testName in testBank) {
+                const btn = document.createElement('button');
+                btn.textContent = testName;
+                btn.onclick = () => {
+                    currentTestName = testName;
+                    document.querySelectorAll('#testSelector button').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    loadTest(testName);
+                };
+                container.appendChild(btn);
+            }
+        }
+        function loadTest(testName) {
+            const questions = testBank[testName];
+            const container = document.getElementById('tests-container');
+            container.innerHTML = '';
+            if (!questions) { container.innerHTML = '<p>Тест в разработке</p>'; return; }
+            questions.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'test-card';
+                div.innerHTML = `<div class="test-question">${idx+1}. ${q.question}</div><div class="test-options">${q.options.map((opt, i) => `<label><input type="radio" name="q${idx}" value="${i}"> ${opt}</label><br>`).join('')}</div>`;
+                container.appendChild(div);
+            });
+            const submitBtn = document.createElement('button');
+            submitBtn.textContent = "Проверить ответы";
+            submitBtn.className = "test-submit";
+            submitBtn.onclick = () => {
+                let right = 0;
+                questions.forEach((q, idx) => {
+                    const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+                    if (selected && parseInt(selected.value) === q.correct) right++;
+                });
+                alert(`Вы набрали ${right} из ${questions.length} баллов.`);
+            };
+            container.appendChild(submitBtn);
+        }
+        function renderAllBooks(filterText = "") {
+            const container = document.getElementById('booksContainer');
+            if(!container) return;
+            const filtered = allBooksList.filter(book => book.title.toLowerCase().includes(filterText.toLowerCase()) || book.author.toLowerCase().includes(filterText.toLowerCase()));
+            container.innerHTML = '';
+            if(filtered.length === 0) { container.innerHTML = '<p style="text-align:center; width:100%;">Нет книг по запросу</p>'; return; }
+            filtered.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card';
+                card.innerHTML = `<img class="book-cover-img" src="${book.coverUrl}" alt="обложка" onerror="this.src='https://via.placeholder.com/260x260?text=Нет+обложки'"><div class="book-info"><div class="book-title">${book.title}</div><div class="book-author">${book.author}</div><button class="book-link" data-id="${book.id}">Подробнее</button></div>`;
+                container.appendChild(card);
+            });
+            attachModalHandlers();
+        }
+        function attachModalHandlers() { document.querySelectorAll('.book-link').forEach(btn => { btn.removeEventListener('click', modalHandler); btn.addEventListener('click', modalHandler); }); }
+        function modalHandler(e) { const id = e.currentTarget.getAttribute('data-id'); const book = allBooksList.find(b => b.id === id); if(book) openModal(book); }
+        function openModal(book) {
+            const info = book.fullInfo;
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `<h3>${book.title}</h3><div style="color:#b97f44;">${book.author}</div><h4>Об авторе</h4><p>${info.authorBio}</p><h4>Время написания</h4><p>${info.written}</p><h4>О чём книга</h4><p>${info.about}</p><h4>Герои</h4><ul>${info.heroes.map(h => `<li>${h}</li>`).join('')}</ul><h4>Читать</h4><a href="${info.readLink}" target="_blank" class="read-link">Читать онлайн</a><h4>Экранизации</h4><ul>${info.adaptations.map(a => `<li>${a}</li>`).join('')}</ul>`;
+            document.getElementById('bookModal').style.display = 'block';
+        }
+        function showSection(sectionName) { document.querySelectorAll('.section').forEach(sec => sec.style.display = 'none'); document.getElementById(`${sectionName}-section`).style.display = 'block'; }
+        window.showSection = showSection;
+        function togglePanel(el) { const panel = el.nextElementSibling; panel.style.display = panel.style.display === 'block' ? 'none' : 'block'; }
+        window.togglePanel = togglePanel;
+        document.getElementById('searchInput').addEventListener('input', (e) => renderAllBooks(e.target.value));
+        document.querySelector('.close-modal').onclick = () => document.getElementById('bookModal').style.display = 'none';
+        window.onclick = (e) => { if(e.target === document.getElementById('bookModal')) document.getElementById('bookModal').style.display = 'none'; };
+        renderAllBooks('');
+        buildTestSelector();
+        loadTest(currentTestName);
+        document.querySelector('#testSelector button').classList.add('active');
+        showSection('books');
+    </script>
+</body>
+</html>
